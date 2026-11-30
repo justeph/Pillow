@@ -37,7 +37,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  EXPECTED_DISTS: 84
+  EXPECTED_DISTS: 98
   FORCE_COLOR: 1
 
 jobs:
@@ -119,6 +119,16 @@ jobs:
             platform: linux
             os: ubuntu-24.04-arm
             cibw_arch: aarch64
+            build: "*musllinux*"
+          - name: "manylinux_2_39 riscv64"
+            platform: linux
+            os: ubuntu-24.04-riscv
+            cibw_arch: riscv64
+            build: "*manylinux*"
+          - name: "musllinux riscv64"
+            platform: linux
+            os: ubuntu-24.04-riscv
+            cibw_arch: riscv64
             build: "*musllinux*"
           - name: "Android arm64"
             platform: android

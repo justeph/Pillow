@@ -135,6 +135,7 @@ select = [
   # NumPy does not have wheels for these platforms or Python versions.
   "*-android_*",
   "*-ios_*",
+  "*-*linux_riscv64",
   "*-win32",
   "pp312*",
 ]
