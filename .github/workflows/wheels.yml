@@ -10,6 +10,7 @@ on:
   #        │  │ │ │ │
   - cron: "42 1 * * 0,3"
   push:
+    branches: ["**"]
     paths: &paths
       - ".ci/requirements-cibw.txt"
       - ".ci/requirements-sbom.txt"
