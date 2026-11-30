@@ -248,6 +248,13 @@ function build_libavif {
         )
     fi
 
+    # AOM's RISC-V Vector optimizations include high bit depth sources even
+    # when CONFIG_AV1_HIGHBITDEPTH=0, which then fail to compile.
+    # https://aomedia-review.googlesource.com/c/aom/+/223902
+    if [[ "$PLAT" == "riscv64" ]]; then
+        libavif_cmake_flags+=(-DENABLE_RVV=OFF)
+    fi
+
     local out_dir=$(fetch_unpack https://github.com/AOMediaCodec/libavif/archive/refs/tags/v$LIBAVIF_VERSION.tar.gz libavif-$LIBAVIF_VERSION.tar.gz)
 
     # CONFIG_AV1_HIGHBITDEPTH=0 is a flag for libaom (included as a subproject
@@ -317,8 +324,15 @@ function build {
         build_simple libxcb $LIBXCB_VERSION https://www.x.org/releases/individual/lib
     fi
 
+    # musl < 1.2.6 doesn't define the riscv_hwprobe syscall number, which
+    # libjpeg-turbo's RISC-V SIMD CPU detection uses.
+    local jpeg_cflags="$CFLAGS"
+    if [[ "$PLAT" == "riscv64" ]] && [[ "$MB_ML_LIBC" == "musllinux" ]]; then
+        jpeg_cflags+=" -D__NR_riscv_hwprobe=258"
+    fi
+
     # -DCMAKE_POSITION_INDEPENDENT_CODE=1 is a workaround from https://github.com/libjpeg-turbo/libjpeg-turbo/issues/898
-    HOST_CMAKE_FLAGS="-DCMAKE_POSITION_INDEPENDENT_CODE=1 $HOST_CMAKE_FLAGS" build_libjpeg_turbo
+    CFLAGS="$jpeg_cflags" HOST_CMAKE_FLAGS="-DCMAKE_POSITION_INDEPENDENT_CODE=1 $HOST_CMAKE_FLAGS" build_libjpeg_turbo
 
     if [[ -n "$IS_MACOS" ]] || [[ -n "$IS_MOBILE" ]]; then
         # Custom tiff build to include jpeg; by default, configure won't include
