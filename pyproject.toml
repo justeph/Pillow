@@ -105,6 +105,11 @@ test-requires = [
   "numpy",
 ]
 test-extras = "tests"
+# riscv64 is slow to test, so only test the latest Python version.
+test-skip = [
+  "cp31[1-4]*-*linux_riscv64",
+  "cp315t-*linux_riscv64",
+]
 # Disable platform guessing on macOS to avoid picking up Homebrew etc.
 macos.config-settings = "raqm=enable raqm=vendor fribidi=vendor imagequant=disable platform-guessing=disable"
 # Isolate macOS build environment from Homebrew etc.
